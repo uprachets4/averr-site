@@ -45,14 +45,9 @@ export function svcPlace(): [number, number, number, number] {
   return isSmall() ? [0.4, 0, 2.0, 0] : [0.62, 4.6, 0.1, 0];
 }
 
-type Place = [number, number, number, number];
 
 export type FilmFormations = {
   calm: Formation;
-  web: Formation;
-  app: Formation;
-  flow: Formation;
-  map: Formation;
   scr: Formation;
 };
 
@@ -361,16 +356,11 @@ export function createFilmFormations(N: number) {
    */
   type Step = [keyof FilmFormations, () => Formation];
   function worldSteps(screenTints: number[]): Step[] {
-    const pl = svcPlace();
-    const wide: Place = isSmall() ? [0.27, 0.6, 2.0, 0] : pl;
-    const appPlace: Place = isSmall() ? pl : [0.72, 4.6, 0.1, 0];
-    const mapPlace: Place = isSmall() ? [0.3, 0.15, 2.0, 0] : [0.56, 3.7, 0.1, 0];
+    /* The four service objects (web, app, flow, map) are no longer
+       built: the film cut their acts (hold.ts). Their builders stay
+       below for the record. */
     return [
       ["calm", () => fCalm()],
-      ["web", () => shift(fBrowser(), ...pl)],
-      ["app", () => shift(fTiles(), ...appPlace)],
-      ["flow", () => shift(fLoop(), ...wide)],
-      ["map", () => shift(fMegaphone(), ...mapPlace)],
       ["scr", () => fScreens(screenTints)],
     ];
   }

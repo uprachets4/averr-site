@@ -2,17 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { track } from "../../../lib/analytics";
 import { holdLayout, type HoldLayout } from "./hold";
 import { Link } from "react-router-dom";
-import { CLIENTS, LEAD_STAT, OUTCOMES, PARTNERS, PROJECTS, SERVICES, STATS } from "./content";
+import { CLIENTS, LEAD_STAT, OUTCOMES, PARTNERS, PROJECTS, STATS } from "./content";
 import type { FilmHandle } from "./engine";
 import "./film.css";
 
 /**
  * The home film — spec 30.
  *
- * One pinned 1500vh stage running five acts: partners, the four
- * services, a screening room of real recordings, the signature word with
- * work playing inside it, and the visitor's own business name in
- * particles. The hero's takeover opens straight into this stage's
+ * One pinned stage running four acts: partners, a screening room of
+ * real recordings, the signature word with work playing inside it, and
+ * the visitor's own business name in particles. (The four services act
+ * was cut on 29 Nov 2026 — see hold.ts.) The hero's takeover opens straight into this stage's
  * background, so there is no seam between them.
  *
  * This file is the DOM only. Everything that moves is in `engine.ts`,
@@ -54,7 +54,7 @@ export default function HomeFilm({ name, onName, pass }: FilmProps) {
       if (!force && w === lastW && Math.abs(ih - lastH) < 140) return;
       lastW = w;
       lastH = ih;
-      const L = holdLayout(ih, Math.max(el.offsetHeight, ih));
+      const L = holdLayout(ih, Math.max(el.offsetHeight, ih), w);
       holdRef.current = L;
       film.style.height = `${Math.round(L.filmH)}px`;
       el.style.top = `${Math.round(L.passTop)}px`;
@@ -74,13 +74,9 @@ export default function HomeFilm({ name, onName, pass }: FilmProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const lightRef = useRef<HTMLDivElement | null>(null);
   const partnersRef = useRef<HTMLElement | null>(null);
-  const servicesRef = useRef<HTMLElement | null>(null);
   const workRef = useRef<HTMLElement | null>(null);
   const signatureRef = useRef<HTMLElement | null>(null);
   const finaleRef = useRef<HTMLElement | null>(null);
-  const vIntroRef = useRef<HTMLDivElement | null>(null);
-  const beatsRef = useRef<HTMLDivElement | null>(null);
-  const railRef = useRef<HTMLDivElement | null>(null);
   const wTopRef = useRef<HTMLDivElement | null>(null);
   const creditsRef = useRef<HTMLDivElement | null>(null);
   const counterRef = useRef<HTMLDivElement | null>(null);
@@ -104,6 +100,31 @@ export default function HomeFilm({ name, onName, pass }: FilmProps) {
   const leadNumRef = useRef<HTMLElement | null>(null);
   const countedRef = useRef(false);
   const [statsIn, setStatsIn] = useState(false);
+
+  /* A way through: while the stage is pinned and before the start pass
+     arrives, a small link jumps straight to the pass. */
+  const [skipOn, setSkipOn] = useState(false);
+  useEffect(function watchSkip() {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const film = filmRef.current;
+      const pass = passRef.current;
+      if (!film || !pass) return;
+      const top = film.getBoundingClientRect().top;
+      const passTop = pass.getBoundingClientRect().top;
+      setSkipOn(top <= -innerHeight * 0.5 && passTop > innerHeight * 0.6);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   /* The typed name lives in the page's React state (shared with the start
      pass) and nowhere else: nothing is sent until the visitor books. */
@@ -155,15 +176,11 @@ export default function HomeFilm({ name, onName, pass }: FilmProps) {
               light: lightRef.current!,
               layers: {
                 partners: partnersRef.current!,
-                services: servicesRef.current!,
                 work: workRef.current!,
                 signature: signatureRef.current!,
                 finale: finaleRef.current!,
               },
               marks: Array.from(marksRef.current!.querySelectorAll<HTMLElement>(".hf-mark")),
-              vIntro: vIntroRef.current!,
-              beats: Array.from(beatsRef.current!.children) as HTMLElement[],
-              rail: Array.from(railRef.current!.children) as HTMLElement[],
               wTop: wTopRef.current!,
               credits: Array.from(creditsRef.current!.children) as HTMLElement[],
               counter: counterRef.current!,
@@ -345,47 +362,10 @@ export default function HomeFilm({ name, onName, pass }: FilmProps) {
             </div>
           </section>
 
-          {/* ── 2 · services ─────────────────────────────────────── */}
-          <section className="hf-layer" ref={servicesRef} aria-label="Services">
-            <div className="hf-center hf-glow" ref={vIntroRef}>
-              <span className="hf-eyebrow">What we do</span>
-              <h2 className="hf-xl">
-                Four services.
-                <br />
-                One team.
-              </h2>
-            </div>
-            <div ref={beatsRef}>
-              {SERVICES.map((s, i) => (
-                <article
-                  className="hf-beat hf-glow"
-                  key={s.name}
-                  style={{ "--c": s.color } as CSSProperties}
-                >
-                  <div className="hf-k">
-                    <i />
-                    {`0${i + 1} / 04 · What we do`}
-                  </div>
-                  <h3>{s.name}</h3>
-                  <p>{s.line}</p>
-                  <div className="hf-inc">
-                    {s.inc.map((x) => (
-                      <span key={x}>{x}</span>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-            {/* decorative: every name is already a heading above */}
-            <div className="hf-rail" ref={railRef} aria-hidden="true">
-              {SERVICES.map((s) => (
-                <span key={s.name} style={{ "--c": s.color } as CSSProperties}>
-                  {s.name}
-                  <i />
-                </span>
-              ))}
-            </div>
-          </section>
+          {/* ── 2 · services: cut 29 Nov 2026. The hero's services frame
+                 already shows all four with what's included and links;
+                 the film repeating them cost phone visitors five screens
+                 of swiping (see hold.ts). */}
 
           {/* ── 3 · work ─────────────────────────────────────────── */}
           <section className="hf-layer" ref={workRef} aria-label="Our work">
@@ -518,6 +498,18 @@ export default function HomeFilm({ name, onName, pass }: FilmProps) {
           </section>
         </div>
       </div>
+      {pass && (
+        <a
+          className="hf-skip"
+          href="#start"
+          onClick={toStart}
+          data-on={skipOn ? "1" : "0"}
+          aria-hidden={skipOn ? undefined : true}
+          tabIndex={skipOn ? undefined : -1}
+        >
+          Skip to booking <span aria-hidden="true">↓</span>
+        </a>
+      )}
       {pass && (
         <div className="hf-pass" ref={passRef}>
           {pass}

@@ -18,29 +18,25 @@
  *  - the credits and the outcome cards are rendered once by React and
  *    shown/hidden here, where the reference rewrites `innerHTML` on each
  *    camera move. Same copy, same timing, no string HTML in a component.
- *  - DPR is min(dpr,1.5) below 820 and min(dpr,2) above, per the spec.
+ *  - DPR is min(dpr,1.25) below 820 and min(dpr,2) above.
  */
 import * as THREE from "three";
 import { isSoftwareGL, SOFT_FRAME_MS } from "../softGL";
 import { clamp, smooth as sm, type Formation } from "../particles/toolkit";
-import { holdRaw, type HoldLayout } from "./hold";
+import { holdRaw, toActSpace, type HoldLayout } from "./hold";
 import { createFilmFormations, isSmall, SCR, SH, SW, type FilmFormations } from "./formations";
-import { PROJECTS, SERVICES } from "./content";
+import { PROJECTS } from "./content";
 
 export type FilmOpts = {
   film: HTMLElement;
   light: HTMLElement;
   layers: {
     partners: HTMLElement;
-    services: HTMLElement;
     work: HTMLElement;
     signature: HTMLElement;
     finale: HTMLElement;
   };
   marks: HTMLElement[];
-  vIntro: HTMLElement;
-  beats: HTMLElement[];
-  rail: HTMLElement[];
   wTop: HTMLElement;
   credits: HTMLElement[];
   counter: HTMLElement;
@@ -115,9 +111,9 @@ const FIN_IN_TO = 0.831;
  *  print on top of each other — the logo row with the heading through
  *  it. Desktop timings are untouched by design. */
 const PRT_OUT_TO = 0.1055;
-const SVC_IN_TO = 0.111;
+/** Scroll-follow rate, per second (see `frame`). */
+const FOLLOW = 12;
 
-const SVC_OUT_FROM = 0.425;
 const SVC_OUT_TO = 0.4305;
 const WORK_IN_TO = 0.436;
 /** Work leaves .68 -> .6855, Signature arrives .6855 -> .691.
@@ -127,41 +123,18 @@ const WORK_OUT_FROM = 0.68;
 const WORK_OUT_TO = 0.6855;
 const SIG_IN_TO = 0.691;
 
-/**
- * The partners act is HELD LONGER than the rest of the film.
- *
- * Its figures were on screen, fully opaque, for 400px at both sizes —
- * under half a viewport — so an ordinary scroll swept past them
- * mid-count. The fix is scroll length, not faster animation: `.hf-film`
- * grew 1500vh -> 1570vh, and that extra 70vh goes to this act alone.
- *
- * Rather than restate thirty constants in the new scale, the raw
- * progress is mapped back into the space every one of them was written
- * in. Partners is stretched; everything after it is shifted and keeps
- * its original LENGTH in pixels, because the film grew by exactly the
- * same proportion. The map is continuous at both ends — at the seam it
- * gives T.pE from either side, and at 1 it gives 1 — so no act moves
- * and no constant below changes.
- */
-const PRT_EXTRA = 0.05;
-const PRT_END_NEW = (0.1 + PRT_EXTRA) / (1 + PRT_EXTRA);
-
-export function toActSpace(pNew: number): number {
-  if (pNew <= PRT_END_NEW) return (pNew / PRT_END_NEW) * 0.1;
-  return pNew * (1 + PRT_EXTRA) - PRT_EXTRA;
-}
+/* The partners hold, the cut services acts and the phone track length
+   all live in the scroll map, hold.ts: `toActSpace` there maps scroll
+   into the act space every constant here was written in. */
 
 /** 1 before `from`, 0 after `to`. */
 const fadeOut = (P: number, from: number, to: number) => clamp((to - P) / (to - from), 0, 1);
 /** 0 before `from`, 1 after `to`. */
 const fadeIn = (P: number, from: number, to: number) => clamp((P - from) / (to - from), 0, 1);
-const BEAT = [0.165, 0.23, 0.295, 0.36, 0.425];
 const WIN: Array<[string, string, number, number]> = [
-  ["calm", "web", 0.152, 0.172],
-  ["web", "app", 0.222, 0.238],
-  ["app", "flow", 0.287, 0.303],
-  ["flow", "map", 0.352, 0.368],
-  ["map", "scr", 0.425, 0.47],
+  /* the four service objects are cut (hold.ts): calm goes straight to
+     the screens as the Work act arrives */
+  ["calm", "scr", SVC_OUT_TO, 0.47],
   ["scr", "calm", 0.69, 0.71],
   ["calm", "NAME", 0.82, 0.865],
 ];
@@ -232,13 +205,15 @@ function hasWebGL(): boolean {
 }
 
 export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
-  const { film, light, layers, marks, vIntro, beats, rail, wTop, credits, counter } = opts;
+  const { film, light, layers, marks, wTop, credits, counter } = opts;
   const { sigCanvas, sigSvg, sigWord, outs, outsWrap, fTop, fBot, ts } = opts;
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small0 = isSmall();
-  const N = small0 ? 12000 : 24000;
-  const dpr = Math.min(devicePixelRatio || 1, small0 ? 1.5 : 2);
+  /* Phones: 8,000 points at up to 1.25x (was 12,000 at 1.5x) — the film
+     drew ~20 frames a second on an iPhone; sizes are scaled up to match. */
+  const N = small0 ? 8000 : 24000;
+  const dpr = Math.min(devicePixelRatio || 1, small0 ? 1.25 : 2);
 
   const canvas = stage.querySelector<HTMLCanvasElement>("canvas[data-layer='film']");
   if (!canvas) throw new Error("film: canvas missing");
@@ -248,6 +223,7 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
   /* CPU-rendered WebGL: 1x pixels, ~12 fps (see softGL.ts). */
   const soft = isSoftwareGL(renderer);
   let lastDraw = -1e9;
+  let lastFrame = performance.now();
   renderer.setPixelRatio(soft ? 1 : dpr);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
@@ -278,7 +254,7 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
     uTime: { value: 0 },
     uMouse: { value: new THREE.Vector3(0, 0, 999) },
     uForce: { value: 0 },
-    uSize: { value: small0 ? 2.3 : 2.1 },
+    uSize: { value: small0 ? 2.75 : 2.1 },
     uPR: { value: soft ? 1 : dpr },
     uCalm: { value: reduce ? 0 : 1 },
     uFlare: { value: 0 },
@@ -513,8 +489,8 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
 
   function pose(P: number, t: number) {
     if (P < T.wS) {
-      const v = clamp((P - T.vS) / (T.vE - T.vS), 0, 1);
-      tmpP.set(0, 0, 17 - v * 1.2);
+      /* the services acts' slow dolly-in went with them (hold.ts) */
+      tmpP.set(0, 0, 17);
       tmpL.set(0, 0, 0);
     } else if (P < T.wE) {
       const u = (P - T.wS) / (T.wE - T.wS);
@@ -545,9 +521,6 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
   }
 
   /* ── overlays ───────────────────────────────────────────────────── */
-  const win = (P: number, s: number, e: number, f = 0.02) =>
-    clamp(Math.min((P - s) / f, (e - P) / f), 0, 1);
-
   let lightC = "";
   function setLight(c: string, o: number) {
     if (c !== lightC) { light.style.color = c; lightC = c; }
@@ -717,37 +690,14 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
        5*0.15)` reaches 1 there. The row follows it, 80ms behind, which
        is a delay on the row itself in film.css. */
     if (!statsFired && pp >= 0.308) { statsFired = true; opts.onPartnersIn?.(); }
-    layers.partners.style.opacity = (
-      small ? fadeOut(P, T.pE, PRT_OUT_TO) : P < T.pE ? 1 : 1 - clamp((P - T.pE) / 0.02, 0, 1)
-    ).toFixed(3);
+    /* Partners is fully out at PRT_OUT_TO, the scroll map's CUT, at
+       every width: the next act is Work, sequenced after it. */
+    layers.partners.style.opacity = fadeOut(P, T.pE, PRT_OUT_TO).toFixed(3);
     marks.forEach((m, i) => {
       const k = sm(pp * 6 - 0.1 - i * 0.15);
       m.style.opacity = k.toFixed(3);
       m.style.transform = `translateZ(${((1 - k) * -420).toFixed(0)}px) translateY(${((1 - k) * 30).toFixed(1)}px)`;
     });
-    // services
-    layers.services.style.opacity = Math.min(
-      small ? fadeIn(P, PRT_OUT_TO, SVC_IN_TO) : fadeIn(P, T.vS, T.vS + 0.018),
-      fadeOut(P, SVC_OUT_FROM, SVC_OUT_TO),
-    ).toFixed(3);
-    const iu = (P - T.vS) / (T.vI - T.vS);
-    vIntro.style.opacity = clamp(Math.min(iu * 6, (1 - iu) * 5), 0, 1).toFixed(3);
-    vIntro.style.transform = `scale(${(1 + clamp(iu - 0.6, 0, 1) * 0.4).toFixed(3)})`;
-    let cur = -1;
-    BEAT.slice(0, 4).forEach((s, i) => {
-      /* The LAST beat holds until the sequenced handover begins. Its
-         window used to end at BEAT[4]-0.004 = .421, so the beat's own
-         `.gone` class blanked it four thousandths before the layer fade
-         even started and the services->work handover was never actually
-         sequenced — the text just vanished early. */
-      const end = i === 3 ? SVC_OUT_FROM : BEAT[i + 1] - 0.004;
-      if (P >= s - 0.004 && P < end) cur = i;
-    });
-    beats.forEach((el, i) => {
-      el.classList.toggle("on", i === cur);
-      el.classList.toggle("gone", (cur > i && cur !== -1) || (cur === -1 && P >= T.vE));
-    });
-    rail.forEach((r, i) => r.classList.toggle("on", i === cur));
     // work
     layers.work.style.opacity = Math.min(
       fadeIn(P, SVC_OUT_TO, WORK_IN_TO),
@@ -795,8 +745,7 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
       }
     }
     // the stage light takes the colour of whatever is on screen
-    if (P < T.vI) setLight("#9874E8", 0.16);
-    else if (P < T.wS) setLight(SERVICES[Math.max(0, cur)].color, 0.26);
+    if (P < T.wS) setLight("#9874E8", 0.16);
     else if (P < T.wE) setLight(PROJECTS[wi].color, 0.24);
     else if (P < T.fS) setLight("#9874E8", 0.1);
     else setLight("#D5818C", 0.2);
@@ -839,9 +788,9 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
   const progress = () => {
     const r = film.getBoundingClientRect();
     const L = opts.getHold?.();
-    if (L) return toActSpace(holdRaw(-r.top, L));
+    if (L) return toActSpace(holdRaw(-r.top, L), innerWidth);
     const tot = film.offsetHeight - innerHeight;
-    return toActSpace(clamp(-r.top / tot, 0, 1));
+    return toActSpace(clamp(-r.top / tot, 0, 1), innerWidth);
   };
 
   /* Idle while the film is off screen, and warm the videos one viewport
@@ -875,7 +824,13 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
     const t = (now - t0) / 1000;
     uni.uTime.value = t;
     const P = progress();
-    sp += (P - sp) * (reduce ? 1 : 0.1);
+    /* Follow the scroll by TIME, not by frame. The old per-frame 0.1
+       settled in ~0.4s at 60fps but took over a second on a phone
+       drawing 20 frames a second, so the film kept moving after the
+       thumb stopped. This settles 90% in ~0.19s at any frame rate. */
+    const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    sp += (P - sp) * (reduce ? 1 : 1 - Math.exp(-dt * FOLLOW));
 
     formations(sp, t);
     pose(sp, t);
@@ -884,8 +839,7 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
 
     // a flare as each subject settles
     const subj =
-      sp < T.vI ? 0
-        : sp < T.vE ? 1 + Math.floor(((sp - T.vI) / (T.vE - T.vI)) * 4)
+      sp < T.wS ? 0
         : sp < T.wE ? 10 + wi
         : sp < T.fS ? 20
         : 30;
@@ -909,10 +863,6 @@ export function mount(stage: HTMLElement, opts: FilmOpts): FilmHandle {
       playing = want;
     }
 
-    // a gentle turn on the service objects
-    const svcW = clamp(win(sp, T.vI, T.vE, 0.03), 0, 1);
-    pts.rotation.y = svcW * (ptr.x * 0.14 + Math.sin(t * 0.2) * 0.05);
-    pts.rotation.x = svcW * (-ptr.y * 0.08);
     ptr.x += (ptr.tx - ptr.x) * 0.08;
     ptr.y += (ptr.ty - ptr.y) * 0.08;
     ptr.f += ((ptr.in && !reduce ? 1 : 0) - ptr.f) * 0.08;

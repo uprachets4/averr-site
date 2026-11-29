@@ -530,6 +530,7 @@ export function mount(stage: HTMLElement, opts: PlanetOpts): PlanetHandle {
      orbit) rather than spending ~2.5 s of 90 ms frames assembling them. */
   const t0 = performance.now() - (soft ? 2600 : 0);
   let smoothQ = 0;
+  let lastFrame = performance.now();
   let focus = 0;
   const gW = [1, 1, 1, 1];
   let lockT = reduce ? -99 : 1.75;
@@ -578,7 +579,13 @@ export function mount(stage: HTMLElement, opts: PlanetOpts): PlanetHandle {
     const t = (now - t0) / 1000;
     const P = progress();
     const q = Math.min(P / HOLD, 1) * S;
-    smoothQ += (q - smoothQ) * (reduce ? 1 : 0.12);
+    /* Follow the scroll by TIME, not by frame: a per-frame 0.12 lagged
+       a second or more behind the thumb on phones drawing ~20fps, so the
+       services frame kept morphing after the scroll had stopped. This
+       settles 90% in ~0.18s at any frame rate. */
+    const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    smoothQ += (q - smoothQ) * (reduce ? 1 : 1 - Math.exp(-dt * 13));
 
     // on load the rings arrive scattered and lock into orbit
     const intro = reduce ? 1 : Math.min(1, Math.max(0, (t - 0.3) / 1.45));
