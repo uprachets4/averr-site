@@ -250,18 +250,3 @@
   .lp-art { margin-bottom: 16px; }
 }
 
-/* ── the working mocks (LiveMocks.tsx) ────────────────────────────── */
-/* /services' own mock markup, scoped by its `.sv` wrapper; the frame
-   keeps its own transparent ground and sizes. `--live` comes from the
-   engine as the particle drawings hand over (1 when there is no WebGL). */
-.lp-art .sv.lp-live {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  opacity: var(--live, 1);
-  pointer-events: none;
-}
-.lp-art .sv.lp-live .stage { height: 100%; order: 0; flex: none; }
-/* a softer shadow than /services' hero-sized stage */
-.lp-art .sv.lp-live .dev { box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(245, 244, 249, 0.12); }
-.lp-art .sv.lp-live .slot.phoneslot .dev { box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(245, 244, 249, 0.22); }
