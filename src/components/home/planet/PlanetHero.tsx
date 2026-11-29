@@ -7,6 +7,7 @@ import { SERVICES as BUILD } from "../../../data/servicesBuild";
 /** Timelines come from /services' own data so the two can't drift. */
 const TIME = Object.fromEntries(BUILD.map((b) => [b.id, b.time])) as Record<string, string>;
 import type { PlanetHandle } from "./engine";
+import LiveMocks from "./LiveMocks";
 import "./planet.css";
 import "./services-frame.css";
 
@@ -14,8 +15,9 @@ import "./services-frame.css";
  * PLANET HERO — two beats, then the takeover into the film.
  *   beat 0 · the hero: the whole sentence in one block under the planet
  *   beat 1 · the four services in one frame: the planet re-forms as four
- *            particle icons, one per column; hover a column and its icon
- *            lights while the others dim
+ *            particle drawings, one per column, which then dissolve into
+ *            the working thing — /services' own mocks, looping their
+ *            build (LiveMocks.tsx). Hover a column and the others dim.
  * The film (partners onward) is untouched and still opens out of the
  * takeover exactly as before.
  */
@@ -231,7 +233,9 @@ export default function PlanetHero() {
                     className="lp-art"
                     aria-hidden="true"
                     ref={(el) => void (artRefs.current[i] = el)}
-                  />
+                  >
+                    <LiveMocks index={i} />
+                  </div>
                   <div className="lp-name">
                     <i aria-hidden="true" />
                     {s.name}

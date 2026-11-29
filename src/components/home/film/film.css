@@ -30,7 +30,40 @@
  * every act keeps the same scroll distance; the page is two viewports
  * shorter and the acts all start two viewports sooner.
  */
-.hf-film { position: relative; z-index: 0; height: 1570vh; margin-top: -200vh; }
+/* The height is laid out in px by HomeFilm (hold.ts: film + pass); these
+   are the pre-JS fallbacks, film only. 29 Nov 2026: the four services
+   acts were cut (1570vh -> 1115vh) and phones scroll the rest faster. */
+.hf-film { position: relative; z-index: 0; height: 1115vh; margin-top: -200vh; }
+@media (max-width: 819px) { .hf-film { height: 954vh; } }
+
+/* "Skip to booking": shown while the stage is pinned, before the pass. */
+.hf-skip {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 244, 249, 0.16);
+  background: rgba(19, 22, 30, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #F5F4F9;
+  font: 500 13px/1 var(--font-body, system-ui);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1), background-color 0.2s;
+}
+.hf-skip[data-on="1"] { opacity: 1; transform: none; pointer-events: auto; }
+.hf-skip:hover { background: rgba(34, 40, 54, 0.85); }
+@media (prefers-reduced-motion: reduce) { .hf-skip { transition: none; } }
 
 .hf-stage {
   position: sticky;
