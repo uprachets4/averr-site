@@ -530,6 +530,7 @@ export function mount(stage: HTMLElement, opts: PlanetOpts): PlanetHandle {
      orbit) rather than spending ~2.5 s of 90 ms frames assembling them. */
   const t0 = performance.now() - (soft ? 2600 : 0);
   let smoothQ = 0;
+  let lastLive = -1;
   let lastFrame = performance.now();
   let focus = 0;
   const gW = [1, 1, 1, 1];
@@ -635,7 +636,14 @@ export function mount(stage: HTMLElement, opts: PlanetOpts): PlanetHandle {
     uni.uFront.value = heroW > 0.5 ? 1 : 0;
     const fourW = sm(Math.max(0, Math.min(1, smoothQ - (S - 1))));
     uni.uFourW.value = fourW;
-    uni.uAlpha.value = 1;
+    /* The drawings hand over to the working mocks (LiveMocks.tsx) as the
+       frame settles: particles out, mocks in, through `--live`. */
+    const live = sm(Math.max(0, Math.min(1, (smoothQ - (S - 1) - 0.85) / 0.15)));
+    uni.uAlpha.value = 1 - live;
+    if (Math.abs(live - lastLive) > 0.002 || (live === 1) !== (lastLive === 1)) {
+      lastLive = live;
+      stage.style.setProperty("--live", live.toFixed(3));
+    }
     for (let g = 0; g < 4; g++) {
       const tgt = focus === 0 || focus === g + 1 ? 1 : 0.22;
       gW[g] += (tgt - gW[g]) * (reduce ? 1 : 0.1);
