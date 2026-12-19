@@ -194,7 +194,7 @@ const googleMaps: Guide = {
         {
           t: "note",
           label: "What we did",
-          text: "Averr Studios is a service-area business with the address hidden, one primary category, and ten GTA service areas — Toronto, North York, Scarborough, Etobicoke, Mississauga, Brampton, Vaughan, Markham, Richmond Hill and Oakville. We listed ten rather than the full twenty because they are the ones we genuinely work in, and an area you do not serve is a liability rather than reach.",
+          text: "Averr Studios is a service-area business with the address hidden, one primary category, and twenty service areas. We launched with the ten GTA cities we were working in, then widened the list to the places around them we also serve: Hamilton, Burlington, Milton, Guelph, Kitchener, Waterloo, Cambridge, Ajax, Pickering, Whitby, Oshawa, Newmarket and Aurora. North York, Scarborough and Etobicoke came off to stay within the twenty, because Toronto already covers them. Every area on the list is one we genuinely work in: an area you do not serve is a liability rather than reach.",
         },
       ],
     },
