@@ -108,7 +108,7 @@ export const PILLARS: Record<ServiceId, Pillar> = {
     target: null,
     live: false,
     waitingOn:
-      "proof and guides. Four case files touch automation but none was hired as an automation job, and no guide supports it — so the service most visible in the work is the least evidenced as a service.",
+      "proof and guides. Four case files touch automation but none was hired as an automation job, and one guide supports it (what-to-automate-with-ai, Dec 2026), one short of the two a pillar needs — so the service most visible in the work is still the least evidenced as a service.",
   },
   marketing: {
     slug: "marketing",

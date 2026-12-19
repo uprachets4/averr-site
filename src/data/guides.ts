@@ -2206,6 +2206,176 @@ const appOrWebApp: Guide = {
     "If you are weighing this, the quickest way through is a call where we ask what it has to do and tell you which one that points at. If it points at a native app we will say so, and we do not build those.",
 };
 
+/**
+ * Guide 13 — what to automate with AI.
+ *
+ * The first guide for the AI Automation pillar, which had four case
+ * files touching automation and no cluster at all. It targets the
+ * question a buyer asks before hiring anyone for this — which of my
+ * tasks is worth it — rather than the pillar's own commercial search,
+ * which stays unclaimed until the pillar has a page.
+ *
+ * Written for businesses of any size, not small business only:
+ * AI Automation is sold to every size (owner, 13 Dec 2026). The test
+ * and the examples hold for a five-person office and a two-hundred-
+ * person one; only the volume changes.
+ *
+ * Every build described is one of our own case files, and each claim
+ * matches what that file already says on the site. No case-file
+ * figures are repeated here, no prices, no timelines, and no vendor
+ * data-handling claims: those vary by provider and plan, so the guide
+ * tells the reader what to ask instead of asserting an answer.
+ */
+const whatToAutomate: Guide = {
+  slug: "what-to-automate-with-ai",
+  title: "What to automate with AI, and what to skip",
+  target: "what business processes to automate with ai",
+  svc: ["aiAutomation"],
+  dek: "Not another list of forty use cases. Four questions that sort the tasks worth automating from the ones that are not, and what our own builds taught us.",
+  published: "2026-12-19",
+  checked: "2026-12-19",
+  og: "guide-what-to-automate",
+  intro: [
+    {
+      t: "p",
+      text: "Search for what AI can automate and you get a list of forty use cases, most of which sound plausible and none of which tell you where to start. The useful question is narrower: which of the tasks your team already does every week is worth handing over, and which one first.",
+    },
+    {
+      t: "p",
+      text: "The short answer is repeated work that is shaped by rules, arrives in a predictable place, and where a mistake gets caught before it costs anything. That last condition is the one most projects skip, and it is usually why they disappoint.",
+    },
+  ],
+  sections: [
+    {
+      h: "Four questions a task has to pass",
+      blocks: [
+        {
+          t: "ol",
+          items: [
+            "Does it happen often? Daily or weekly is worth automating. Twice a year is not, however tedious it is.",
+            "Do its inputs arrive in a predictable place? An inbox, a form, a spreadsheet, a listings feed, a folder of PDFs. If the information lives in someone's head, there is nothing to automate yet.",
+            "Can someone say what good looks like in a sentence or two? If the person who does it today cannot explain how they decide, a machine will not guess better.",
+            "Is a mistake caught before it costs anything? A draft someone approves, a record someone checks, an alert someone reads. If the output goes straight to a customer or into the books unseen, start somewhere else.",
+          ],
+        },
+        {
+          t: "note",
+          label: "The question people skip",
+          text: "The fourth one. AI output is usually right and occasionally confidently wrong, and the occasional case is what decides whether a project is trusted. Designing the first version so a person sees the result before it acts is not timidity; it is how you find out where it goes wrong while that is still cheap.",
+        },
+      ],
+    },
+    {
+      h: "Where the first wins usually are",
+      blocks: [
+        {
+          t: "p",
+          text: "In most businesses, whatever their size, the best first candidates are tasks where someone is reading something and copying it somewhere else:",
+        },
+        {
+          t: "ul",
+          items: [
+            "Sorting what comes in. Enquiries, support emails, applications or invoices read, tagged and routed to the right person with a two-line summary on top.",
+            "Pulling data out of documents. Fields from PDFs, forms and emails typed into a CRM, an accounting tool or a spreadsheet by a machine instead of a person.",
+            "First drafts. Routine replies, follow-ups and quote cover notes written in your voice for someone to check and send.",
+            "Watching for a signal. A new listing, a price change, a form left half finished, a delivery running late, flagged to the person who should act on it.",
+            "The Monday report. Numbers someone pulls from three tools every week and pastes into the same layout.",
+          ],
+        },
+        {
+          t: "p",
+          text: "None of these is glamorous, and that is the point. They are frequent, rule-shaped and easy to check, so they pay back quickly and teach you how the technology behaves on your own data before you trust it with anything harder.",
+        },
+      ],
+    },
+    {
+      h: "When you do not need AI at all",
+      blocks: [
+        {
+          t: "p",
+          text: "A lot of what gets sold as AI is ordinary automation: when this happens, copy that over there. A form submission becomes a CRM record; a paid invoice updates a spreadsheet. That needs a rule, not a model, and a rule does the same thing every time.",
+        },
+        {
+          t: "p",
+          text: "AI earns its place when the input is messy language or a judgement: reading an email to work out what the person actually wants, deciding whether a posting matches a profile, drafting something that has to sound like you. If your task never involves reading or writing anything a person would, use plain automation and skip the unpredictability.",
+        },
+      ],
+    },
+    {
+      h: "What not to automate yet",
+      blocks: [
+        {
+          t: "ul",
+          items: [
+            "Decisions that are expensive to get wrong and hard to check: pricing exceptions, hiring calls, anything with legal or medical weight.",
+            "A process that is not consistent yet. If three people do it three ways, automating it makes the inconsistency faster. Agree the process first.",
+            "Anything sent to customers unreviewed, in the first weeks. Let it draft; let a person send, until you have seen enough output to know its failure cases.",
+            "Work where the human contact is the product. Automate the preparation around a client conversation, not the conversation.",
+          ],
+        },
+      ],
+    },
+    {
+      h: "Four of our builds, and what each one taught",
+      blocks: [
+        {
+          t: "ul",
+          items: [
+            "A renovation contractor's realtor outreach. A monitor watches listings for homes that need pre-listing touch-ups and drafts a personal email per realtor, per listing. The lesson: automate the watching and the first draft, and keep the relationship with the person. The [CG Walls & Floors case file](/work/cg-walls-and-floors) shows how it fits with the site and the local work.",
+            "A job-search platform. A daily sync from eight job sources, AI scoring on every posting, and a resume rewritten for each role. The lesson: AI is at its best on reading volume no person could get through, and it needs a clear definition of a good match to score against.",
+            "A LinkedIn content system. Rule-based checks run before AI touches a draft, the system remembers what it has already said so it does not repeat itself, and bad output fails closed rather than going out. The lesson: rules first, AI second, and decide what happens when the model is wrong before it is. More in the [CadenceStack case file](/work/cadencestack).",
+            "A portfolio research console. Research jobs run in the background with retries, dead letters and replay. The lesson: the reliability around the AI is most of the work. A job that fails quietly at 3 a.m. is worse than no automation, because people stop checking.",
+          ],
+        },
+      ],
+    },
+    {
+      h: "How to pick your first one",
+      blocks: [
+        {
+          t: "ol",
+          items: [
+            "For two weeks, list every task someone repeats, with how often it happens and roughly how long it takes.",
+            "Put each through the four questions above. Most will drop out; that is the list doing its job.",
+            "Cost the survivors. The [automation time calculator](/tools/automation-roi) turns frequency, minutes and an hourly rate into hours and money a year.",
+            "Pick the one with the most hours and the cheapest mistakes, not the most impressive one.",
+            "Run it alongside the person who does it today, in draft mode, until its output stops surprising anyone. Then let it act on its own for the cases it handles well.",
+          ],
+        },
+      ],
+    },
+    {
+      h: "An off-the-shelf tool, or a custom build",
+      blocks: [
+        {
+          t: "p",
+          text: "Start with what you already pay for. Connector tools such as Zapier and Make, and the AI features now built into most CRMs and help desks, cover a lot of the list above without any custom work.",
+        },
+        {
+          t: "p",
+          text: "A custom build makes sense when the steps cross systems that do not talk to each other, when the data is sensitive enough that you want to control where it goes, or when the logic is how you compete and you do not want it rented. The same reasoning as any software decision applies, and [build or buy](/guides/build-vs-buy-software) walks through it.",
+        },
+      ],
+    },
+    {
+      h: "Questions people ask",
+      blocks: [
+        {
+          t: "ul",
+          items: [
+            "Will it replace staff? What it usually removes is the copying and the first draft, not the job. The person who used to type invoices in becomes the person who checks the exceptions, which is the part that needed them anyway.",
+            "Is our data safe? It depends on the provider, the plan and where the system runs. Ask in writing whether your data is used to train models, where it is stored and for how long, and who can see it. A good builder answers all three before you ask.",
+            "Do we need to be a big company? No. Volume changes the payback, not the method. A five-person office with one person drowning in email has the same first project as a large team, just smaller.",
+            "How do we know it is working? Measure the task before you start: how long it takes and how often it goes wrong. Measure again a month after. If nobody wrote down the before, nobody can prove the after.",
+          ],
+        },
+      ],
+    },
+  ],
+  close:
+    "If there is a task you suspect is worth automating, a 30-minute call is enough to run it through the four questions together and tell you whether it is worth building. If an off-the-shelf tool will do it, we will tell you which one.",
+};
+
 export const GUIDES: Guide[] = [
   googleMaps,
   searchConsole,
@@ -2219,6 +2389,7 @@ export const GUIDES: Guide[] = [
   softwareBrief,
   notOnGoogle,
   appOrWebApp,
+  whatToAutomate,
 ];
 
 export const GUIDE_BY_SLUG: Record<string, Guide> = Object.fromEntries(
