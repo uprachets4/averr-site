@@ -63,7 +63,20 @@ const STUDIO_PROFILES = [
 ];
 /* studio, founder and website are defined below; IDENTITY is assembled
    after them, just above the page table. */
-const GTA = ["Toronto", "North York", "Scarborough", "Etobicoke", "Mississauga", "Brampton", "Vaughan", "Markham", "Richmond Hill", "Oakville"];
+/* Every city the studio serves. The first ten are the GTA list it launched
+   with; the rest were added 19 Dec 2026 when Prachets widened the area to
+   Hamilton, Halton, Waterloo Region, Guelph, Durham and York Region. The
+   Business Profile caps service areas at 20, so it carries a subset of
+   this list (North York, Scarborough and Etobicoke sit inside Toronto). */
+const SERVICE_CITIES = [
+  "Toronto", "North York", "Scarborough", "Etobicoke", "Mississauga", "Brampton", "Vaughan", "Markham", "Richmond Hill", "Oakville",
+  "Hamilton", "Burlington", "Milton", "Guelph", "Kitchener", "Waterloo", "Cambridge",
+  "Ajax", "Pickering", "Whitby", "Oshawa", "Newmarket", "Aurora",
+];
+const AREA_SERVED = [
+  { "@type": "AdministrativeArea", name: "Greater Toronto Area" },
+  ...SERVICE_CITIES.map((name) => ({ "@type": "City", name })),
+];
 /* Declared above `studio` because its offer catalogue builds service
    nodes while this module initialises, and a const is not readable
    before that point — the build failed outright when this sat further
@@ -90,10 +103,7 @@ const studio = {
   telephone: "+1-647-643-2496",
   description: META.home.description,
   address: { "@type": "PostalAddress", addressLocality: "Toronto", addressRegion: "ON", addressCountry: "CA" },
-  areaServed: [
-    { "@type": "AdministrativeArea", name: "Greater Toronto Area" },
-    ...GTA.map((name) => ({ "@type": "City", name })),
-  ],
+  areaServed: AREA_SERVED,
   founder: { "@id": FOUNDER_ID },
   knowsAbout: ["Web design", "Web app development", "AI automation", "Digital marketing", "Search engine optimization"],
   hasOfferCatalog: {
@@ -176,7 +186,7 @@ function serviceNode(id, { full = false } = {}) {
     serviceType: name,
     description: SERVICE_DESC[id],
     provider: { "@id": ORG_ID },
-    areaServed: "Greater Toronto Area",
+    areaServed: AREA_SERVED,
   };
 }
 const crumbs = (items) => ({
