@@ -985,7 +985,7 @@ const spreadsheetToSoftware: Guide = {
           items: [
             "Write down the five things you do with the spreadsheet in a normal week, in the order you do them.",
             "Next to each, write how long it takes and what goes wrong when it goes wrong.",
-            "Circle anything that is you moving data rather than you making a decision.",
+            "Circle anything that is you moving data rather than you making a decision. Moving data is usually what gets automated first, and [what to automate with AI](/guides/what-to-automate-with-ai) has the four questions that tell you which of those circles is worth it.",
           ],
         },
         {
